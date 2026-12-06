@@ -1,0 +1,10 @@
+# Runs LiveKit on your own VM. Put a TLS proxy (Caddy, nginx) in front of port 7880 so browsers can use wss://.
+# Open UDP 50000-60000 and TCP 7881 in the VM firewall.
+services:
+  livekit:
+    image: livekit/livekit-server:latest
+    command: --config /etc/livekit.yaml
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro

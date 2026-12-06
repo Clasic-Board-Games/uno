@@ -1,0 +1,25 @@
+{
+  "name": "last-card",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Last Card: an online shed-your-hand card game for family play, with ranked ladders, house rules and four bot levels",
+  "workspaces": [
+    "packages/rules",
+    "packages/server",
+    "packages/launcher-mock",
+    "packages/client"
+  ],
+  "scripts": {
+    "build": "npm run build -w @lastcard/rules && npm run build -w @lastcard/server && npm run build -w @lastcard/launcher-mock && npm run build -w @lastcard/client",
+    "test": "npm test -w @lastcard/rules && npm test -w @lastcard/server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm run build -w @lastcard/rules && concurrently -n launcher,server,client -c blue,green,magenta \"npm run dev -w @lastcard/launcher-mock\" \"npm run dev -w @lastcard/server\" \"npm run dev -w @lastcard/client\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
