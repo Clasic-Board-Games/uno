@@ -123,11 +123,10 @@
       <div class="stats" id="pStats"></div>
       <p class="note" style="margin:0" id="saveState">Saved to your launcher account.</p>
     </div>
-    <div class="card"><h3>Microphone and speakers</h3>
-      <label class="field"><span>Microphone</span><select id="selMic"></select></label>
-      <label class="field"><span>Mic volume: <output id="micVolO"></output></span><input type="range" id="micVol" min="0" max="100"></label>
-      <label class="chk"><input type="checkbox" id="noise"> Noise suppression</label>
-      <label class="field"><span>Speaker volume: <output id="spkVolO"></output></span><input type="range" id="spkVol" min="0" max="100"></label>
+    <div class="card"><h3>Audio and video</h3>
+      <div id="avSum"></div>
+      <button id="avOpen">Audio &amp; video settings</button>
+      <p class="note" style="margin:0">Your microphone, speakers, camera, volumes and push-to-talk are set once in the launcher and used by every game. Changes apply right away, even mid-game.</p>
     </div>
     <div class="card"><h3>Device and layout</h3>
       <div class="status cs" id="devInfo"></div>

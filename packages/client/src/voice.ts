@@ -1,7 +1,7 @@
 import { Room, RoomEvent, Track, VideoQuality, type Participant, type RemoteParticipant, type RemoteTrack, type RemoteTrackPublication } from 'livekit-client';
 import { getToken } from './auth.js';
 import { SERVER_HTTP } from './config.js';
-import { local } from './device.js';
+import { av, type AvSettings } from './launcher-av.js';
 
 /**
  * Cameras are drawn onto the 3D table's canvas, so their <video> elements are never shown on the page.
@@ -20,11 +20,15 @@ function videoHost(): HTMLElement {
   return el;
 }
 
-export interface VoicePrefs { noiseSuppression: boolean; speakerVolume: number; micVolume: number }
+/** Mic options for LiveKit from the launcher's Audio & video settings. */
+function micOptions(s: AvSettings) {
+  return { deviceId: s.micId || undefined, noiseSuppression: s.noiseSuppression, echoCancellation: s.echoCancellation, autoGainControl: s.autoGainControl };
+}
 
 /**
  * One LiveKit room at a time: the lobby room (push-to-talk) or the table room (open mic by default).
  * The server only hands table tokens to seated players, so spectators never hear or see players.
+ * Devices, volumes and voice options come from the launcher (launcher-av.ts) and apply live.
  */
 export class Voice {
   room: Room | null = null;
@@ -38,28 +42,53 @@ export class Voice {
   blocked = new Set<string>();
   mutedByMe = new Set<string>();
   people: { id: string; name: string }[] = [];
-  prefs: VoicePrefs = { noiseSuppression: true, speakerVolume: 70, micVolume: 80 };
+  /** Set by a game that runs its own push-to-talk button and key, so the launcher's talk key stays out of the way. */
+  ownPushToTalk = false;
+  private pttHeld = false;
   private audio = new Map<string, HTMLMediaElement[]>();
   private listeners = new Set<() => void>();
+
+  constructor() {
+    av.onChange((now, before) => void this.applySettings(now, before));
+    // Launcher push-to-talk: hold the talk key to open the mic.
+    addEventListener('keydown', e => {
+      const s = av.get();
+      if (!s.pushToTalk || this.ownPushToTalk || !this.room || e.code !== s.pttKey || e.repeat || av.typing()) return;
+      e.preventDefault();
+      this.pttHeld = true;
+      void this.setMic(true);
+    });
+    const release = (e?: KeyboardEvent) => {
+      if (!this.pttHeld || (e && e.code !== av.get().pttKey)) return;
+      this.pttHeld = false;
+      void this.setMic(false);
+    };
+    addEventListener('keyup', e => release(e));
+    addEventListener('blur', () => release());
+  }
+
+  /** True when the launcher's push-to-talk is on and this game doesn't run its own. */
+  get launcherPushToTalk() { return av.get().pushToTalk && !this.ownPushToTalk; }
 
   onChange(f: () => void) { this.listeners.add(f); return () => this.listeners.delete(f); }
   private emit() { this.listeners.forEach(f => f()); }
 
-  async join(key: string, opts: { mic: boolean }) {
+  /** mic: open the mic on joining (the launcher's "join muted" and push-to-talk can keep it off). cam: this game shows cameras. */
+  async join(key: string, opts: { mic: boolean; cam?: boolean }) {
     if (this.key === key && this.room) return;
     await this.leave();
     const r = await fetch(`${SERVER_HTTP}/api/voice-token`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${getToken()}` }, body: JSON.stringify({ room: key }) });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? 'Voice is unavailable');
     const { url, token } = await r.json();
-    const dev = local.get();
+    const s = av.get();
     const room = new Room({
       // adaptiveStream must stay off: it pauses a remote camera whose <video> element is not visible on
       // the page, and ours never are (they are painted onto the table canvas). With it on, remote
       // players' cameras froze on their first frame. We pick the layer ourselves in attach().
       adaptiveStream: false, dynacast: true,
-      audioCaptureDefaults: { deviceId: dev.mic, noiseSuppression: this.prefs.noiseSuppression, echoCancellation: true, autoGainControl: true },
-      videoCaptureDefaults: { deviceId: dev.cam, resolution: { width: 640, height: 480, frameRate: 24 } },
-      audioOutput: dev.spk ? { deviceId: dev.spk } : undefined,
+      audioCaptureDefaults: micOptions(s),
+      videoCaptureDefaults: { deviceId: s.camId || undefined, resolution: { width: 640, height: 480, frameRate: 24 } },
+      audioOutput: s.speakerId ? { deviceId: s.speakerId } : undefined,
     });
     this.room = room;
     this.key = key;
@@ -87,7 +116,23 @@ export class Voice {
     await room.connect(url, token);
     await room.startAudio().catch(() => {});
     this.refreshPeople();
-    await this.setMic(opts.mic);
+    await this.setMic(opts.mic && !s.joinMuted && !(s.pushToTalk && !this.ownPushToTalk));
+    if (opts.cam && s.joinCamera) await this.setCamera(true);
+  }
+
+  /** A setting changed on the launcher: switch devices and options on the live call. */
+  private async applySettings(now: AvSettings, before: AvSettings) {
+    const room = this.room;
+    if (room) {
+      if (now.speakerId !== before.speakerId) await room.switchActiveDevice('audiooutput', now.speakerId || 'default').catch(() => {});
+      if (now.camId !== before.camId && this.camOn) await room.switchActiveDevice('videoinput', now.camId || 'default').catch(() => {});
+      const micChanged = now.micId !== before.micId || now.noiseSuppression !== before.noiseSuppression
+        || now.echoCancellation !== before.echoCancellation || now.autoGainControl !== before.autoGainControl;
+      const track = room.localParticipant.getTrackPublication(Track.Source.Microphone)?.audioTrack;
+      if (micChanged && track) await track.restartTrack(micOptions(now)).catch(() => {});
+      if (now.pushToTalk && !before.pushToTalk && !this.ownPushToTalk && this.micOn && !this.pttHeld) await this.setMic(false);
+    }
+    if (now.speakerVolume !== before.speakerVolume) this.reapply(); else this.emit();
   }
 
   async leave() {
@@ -146,7 +191,7 @@ export class Voice {
 
   private applyVolume(p: RemoteParticipant) {
     const off = this.blocked.has(p.identity) || this.mutedByMe.has(p.identity);
-    p.setVolume(off ? 0 : this.prefs.speakerVolume / 100);
+    p.setVolume(off ? 0 : av.get().speakerVolume / 100);
   }
 
   setMuted(identity: string, muted: boolean) { muted ? this.mutedByMe.add(identity) : this.mutedByMe.delete(identity); this.reapply(); }
@@ -155,14 +200,14 @@ export class Voice {
 
   async setMic(on: boolean) {
     this.micOn = on;
-    if (this.room) await this.room.localParticipant.setMicrophoneEnabled(on, { deviceId: local.get().mic, noiseSuppression: this.prefs.noiseSuppression }).catch(() => (this.micOn = false));
+    if (this.room) await this.room.localParticipant.setMicrophoneEnabled(on, micOptions(av.get())).catch(() => (this.micOn = false));
     this.emit();
   }
 
   async setCamera(on: boolean) {
     if (!this.room) return;
     try {
-      const pub = await this.room.localParticipant.setCameraEnabled(on, { deviceId: local.get().cam });
+      const pub = await this.room.localParticipant.setCameraEnabled(on, { deviceId: av.get().camId || undefined });
       this.camOn = on;
       const t = pub?.videoTrack;
       // Always start from a fresh element: after off/on the camera has a new feed.
