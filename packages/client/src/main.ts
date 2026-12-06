@@ -10,7 +10,7 @@ import { initSetup, renderPresets } from './setup.js';
 import { app, layout } from './state.js';
 import { initTable, tryResume } from './table.js';
 import { $, $$ } from './ui.js';
-import { voice } from './voice.js';
+import { av } from './launcher-av.js';
 
 const VIEWS = ['play', 'lobby', 'setup', 'ranks', 'player'];
 
@@ -57,7 +57,7 @@ async function boot() {
   applyDisplay();
   app.me = await signIn();
   try { app.settings = await loadSettings(); } catch { app.offline = true; }
-  voice.prefs = { noiseSuppression: app.settings.shared.noiseSuppression, speakerVolume: app.settings.shared.speakerVolume, micVolume: app.settings.shared.micVolume };
+  av.useAccount(app.settings.shared);
   applyDisplay();
   initTable(); initLobby(); initSetup(); initRanks(); initProfile(applyDisplay);
   renderPresets();
