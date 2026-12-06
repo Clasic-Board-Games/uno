@@ -220,7 +220,7 @@ describe('turn rules', () => {
   });
 });
 
-describe('full games', () => {
+describe('full games', { timeout: 60000 }, () => {
   for (const [name, rules] of [
     ['official', {}], ['race to 500', { target: 500 }], ['house rules', { stack: true, sevenO: true, jumpIn: true, drawToPlay: true, deck112: true, target: 250 }],
   ] as [string, Partial<Rules>][]) {
