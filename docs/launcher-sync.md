@@ -155,3 +155,12 @@ X-Game-Id: last-card
 | `LAUNCHER_AUDIENCE`, `LAUNCHER_ISSUER` | Expected `aud` / `iss` |
 | `LAUNCHER_RESULT_SECRET` | HMAC secret for results and reports |
 | `GAME_ID` | Defaults to `last-card` |
+
+## Who's at the table (friends' invites and avatars)
+
+`packages/client/src/launcher-bridge.ts` (the same file in every game) talks to the launcher page
+this game is framed in, over `postMessage`. The waiting room tells the launcher which table you sit at,
+shows every seated player with their launcher avatar, lists friends invited to the table (Invited, On the
+way, Can't make it) and has an **Invite friends** button that opens the launcher's Friends drawer. A friend
+who accepts opens the game with `#join=<table id>` and lands straight at your table. Protocol: "Who's at
+the table" in the launcher's docs/LAUNCHER_SYNC.md. No server changes; outside the launcher nothing changes.
