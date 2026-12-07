@@ -211,7 +211,6 @@ body.playing header { display: none; }
 #lastBtn { border: 2px solid #fff !important; background: #ff5a36 !important; color: #fff !important; font: 900 20px var(--disp) !important; letter-spacing: .03em; height: 46px !important; animation: lcPulse 1s infinite; }
 #lastBtn.armed { background: #2e9b5b !important; animation: none; }
 #game.desk #lastBtn { height: 56px !important; font-size: 24px !important; }
-#micBtn.on { background: #2e9b5b !important; border-color: #2e9b5b !important; }
 #game.desk #chatBtn { display: none; }
 
 #fx { position: absolute; inset: 0; pointer-events: none; z-index: 50; perspective: 1000px; }
