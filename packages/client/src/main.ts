@@ -8,6 +8,7 @@ import { enterProfile, initProfile, leaveProfile } from './profile.js';
 import { initRanks, renderRanks } from './ranks.js';
 import { initSetup, renderPresets } from './setup.js';
 import { app, layout } from './state.js';
+import { cardBack, gameLook, onLooksChange, styleTag, wantLooks } from './cosmetics.js';
 import { initTable, tryResume } from './table.js';
 import { $, $$ } from './ui.js';
 import { av } from './launcher-av.js';
@@ -56,6 +57,17 @@ async function signIn(): Promise<Me> {
 async function boot() {
   applyDisplay();
   app.me = await signIn();
+  // Card backs picked in the launcher Locker: this game's deck, else the player's table card back.
+  if (app.me) {
+    wantLooks([app.me.id]);
+    onLooksChange(() => {
+      const deck = gameLook(app.me?.id)?.a as string[] | undefined;
+      const back = cardBack(app.me?.id);
+      styleTag('lcLooks', deck
+        ? `.lcc.back .fc { background: ${deck[0]}; } .lcc.back .slash { background: ${deck[1]}; } .lcc.back .lg polygon { fill: ${deck[0]}; stroke: ${deck[1]}; } .lcc.back .lg text { fill: ${deck[1]}; }`
+        : back ? `.lcc.back .fc { background: url("${back.url}") center / 100% 100%; } .lcc.back .stripe, .lcc.back .slash, .lcc.back .lg { display: none; }` : null);
+    });
+  }
   try { app.settings = await loadSettings(); } catch { app.offline = true; }
   av.useAccount(app.settings.shared);
   applyDisplay();
