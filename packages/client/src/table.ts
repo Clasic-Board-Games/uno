@@ -10,6 +10,7 @@ import { $, $$, ask, closeModal, esc, initials, toast } from './ui.js';
 import { voice } from './voice.js';
 import { AvDock } from './av-dock.js';
 import { bridge } from './launcher-bridge.js';
+import { turnAlerts } from './launcher-turn.js';
 
 let room: Room | null = null;
 let T: TableInfo | null = null;
@@ -78,6 +79,7 @@ export async function enter(r: Room) {
 }
 
 export async function leave(goLobby = true) {
+  turnAlerts.report(null);
   const r = room;
   room = null; T = null; forget(); bridge.setTable(null);
   await voice.leave();
@@ -99,6 +101,7 @@ function resetUi() {
 }
 
 function renderEmpty() {
+  turnAlerts.report(null);
   $('#empty').hidden = false; $('#waiting').hidden = true; $('#game').classList.add('idle');
   $('#pop').hidden = true;
   document.body.classList.remove('talk');
@@ -307,6 +310,7 @@ function renderHud(v: GameView) {
   const tag = $('#turnTag');
   tag.textContent = turnText(v);
   tag.classList.toggle('go', v.cur === me && v.phase.k !== 'over' && v.phase.k !== 'roundEnd');
+  turnAlerts.report(T?.status === 'playing' && v.phase.k !== 'over' && v.phase.k !== 'roundEnd' && v.players[v.cur] ? { key: `${v.round}:${v.cur}`, isMe: v.cur === me && me !== null, name: v.players[v.cur].name } : null);
   const sc = v.rules.target
     ? `<span>Round ${v.round}</span><b>${me !== null ? `You ${v.players[me].score}` : esc(leader(v))}</b><span>/ ${v.rules.target}</span>`
     : `<span>${v.ladder ? `Ranked · ${esc(LADDERS[v.ladder as LadderId]?.label ?? '')}` : 'Casual'}</span><b>First out wins</b>`;
