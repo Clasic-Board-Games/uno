@@ -39,6 +39,9 @@ export async function connectLobby() {
   // Opened from a friend's invite: go straight to their table.
   const invitedTo = bridge.takeJoin();
   if (invitedTo) void joinRoom(net.joinTable(invitedTo));
+  // A friend's Watch button or a paired TV: watch that table from a spectator seat (no hand).
+  const watchTable = bridge.takeWatch();
+  if (watchTable && !invitedTo) void joinRoom(net.joinTable(watchTable, true));
   lobby.onLeave(() => { lobby = null; $('#lobbyState').textContent = 'Lost connection to the lobby. Reconnecting…'; setTimeout(connectLobby, 2000); });
 }
 

@@ -401,7 +401,7 @@ function reportTable() {
   const t = T;
   if (!t || t.spectator || t.you === null) { bridge.setTable(null); return; }
   const people = t.seats.filter(s => !s.bot).length;
-  bridge.setTable({ id: t.roomId, name: t.settings.name, status: t.status === 'waiting' ? 'waiting' : 'playing', openSeats: Math.max(0, t.settings.players - people) });
+  bridge.setTable({ id: t.roomId, name: t.settings.name, status: t.status === 'waiting' ? 'waiting' : t.status === 'over' ? 'over' : 'playing', host: !!t.seats[t.you]?.host, openSeats: Math.max(0, t.settings.players - people) });
 }
 
 function renderWaiting() {
