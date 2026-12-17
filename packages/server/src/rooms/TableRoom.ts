@@ -12,7 +12,8 @@ import { buildResult } from '../results.js';
 
 const BOT_NAMES = ['Marisol', 'Teo', 'Aiko', 'Ruth', 'Dev', 'Lars', 'Noor', 'Quinn', 'Bea', 'Sam', 'Iris', 'Otto'];
 const MAX_SPECTATORS = 30;
-const RECONNECT_SECONDS = 90;
+// A dropped player's seat waits 5 minutes before a bot covers it (Cade, 2026-12-17; Game-Launcher docs/COUCH.md).
+const RECONNECT_SECONDS = 300;
 
 interface Seat {
   id: string;
@@ -129,7 +130,7 @@ export class TableRoom extends Room {
       return this.changed();
     }
     if (this.status === 'playing' && !consented) {
-      this.system(`${seat.name} lost connection. Holding the seat for ${RECONNECT_SECONDS} seconds.`);
+      this.system(`${seat.name} lost connection. Saving the seat for ${RECONNECT_SECONDS / 60} minutes.`);
       this.changed();
       try {
         const back = await this.allowReconnection(client, RECONNECT_SECONDS);

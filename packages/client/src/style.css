@@ -309,3 +309,9 @@ body.talk #talk { display: flex; position: fixed; top: 0; right: 0; bottom: 0; w
 }
 body.upright #rotate { display: none !important; }
 .status .tag { align-self: flex-start; }
+
+/* TV mode (#tv=1 from a paired TV, Game-Launcher docs/COUCH.md): the TV watches from a spectator
+   seat and shows the shared board big. No controls, no chat, no hand: those stay on the phones. */
+.tv-mode #talk, .tv-mode #chatBtn, .tv-mode #leaveBtn, .tv-mode #backBtn, .tv-mode #btns, .tv-mode #hand, .tv-mode #lastBtn, .tv-mode #drawBtn { display: none !important; }
+.tv-mode .av-dock, .tv-mode .lb-invite-btn { display: none !important; }
+.tv-mode body, body.tv-mode { cursor: none; }
