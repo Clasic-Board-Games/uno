@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SignJWT, jwtVerify } from 'jose';
 import { ordinal, rate, rating, type Rating } from 'openskill';
+import { mockLook } from './looks.js';
 
 const PORT = Number(process.env.PORT ?? 4000);
 const JWT_SECRET = new TextEncoder().encode(process.env.LAUNCHER_JWT_SECRET ?? 'dev-launcher-secret');
@@ -78,6 +79,10 @@ app.post('/v1/games/:game/token', guard(async (_req, res, p) => res.json({ token
 
 /* ---------------- profile and settings */
 app.get('/v1/me', guard((_req, res, p) => res.json({ id: p.id, displayName: p.name })));
+app.get('/v1/looks', guard((req, res) => {
+  const ids = String(req.query.ids ?? '').split(',').filter(Boolean).slice(0, 20);
+  res.json({ looks: Object.fromEntries(ids.map((id) => [id, mockLook(id, (db.players as Record<string, { name?: string }>)[id]?.name ?? id)])) });
+}));
 
 app.get('/v1/me/settings', guard((req, res, p) => {
   const game = String(req.query.game ?? '');
