@@ -193,6 +193,13 @@ export class AvDock {
         : `${name} is ${on ? 'on' : 'off'}. Tap to turn it ${on ? 'off' : 'on'}.`;
     };
     set(this.mic, voice.micOn, 'MIC');
+    // A launcher party has the mic: say so instead of a plain "MIC OFF".
+    if (live && voice.partyHasMic) {
+      this.mic.classList.add('on'); this.mic.classList.remove('hold');
+      this.mic.innerHTML = `${MIC}<span>${ptt ? 'PARTY · HOLD' : 'MIC: PARTY'}</span>`;
+      this.mic.title = ptt ? 'You are talking in your launcher party. Hold this button (or your talk key) to talk in the party.'
+        : 'You are talking in your launcher party, so the table can\'t hear you. Tap to talk at this table instead.';
+    }
     set(this.cam, voice.camOn, 'CAM');
     this.renderTiles(live);
     this.place();
