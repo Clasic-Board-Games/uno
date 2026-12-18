@@ -1,0 +1,21 @@
+.table { display: flex; align-items: center; gap: 2rem; }
+.pile.deck { width: 7rem; height: 10.4rem; border-radius: 1rem; background: repeating-linear-gradient(45deg, #2a2e6e 0 0.6rem, #1f2257 0.6rem 1.2rem); border: 0.35rem solid #fff; display: grid; place-items: center; font-family: Fredoka, sans-serif; font-size: 1.6rem; }
+.now { padding: 0.6rem 1.2rem; border-radius: 1.2rem; color: var(--bg); font-family: Fredoka, sans-serif; font-size: 1.4rem; }
+.lc { position: relative; width: 6rem; height: 9rem; flex: none; border-radius: 0.9rem; background: var(--cc); border: 0.3rem solid #fff; color: #fff; font-family: Fredoka, sans-serif; box-shadow: 0 0.3rem 0.6rem rgba(0, 0, 0, 0.4); display: grid; place-items: center; }
+.lc.wild { background: conic-gradient(#ff4d5e 0 25%, #ffd23f 0 50%, #2fcf8a 0 75%, #3d9bff 0); }
+.lc .mid { font-size: 2.6rem; text-shadow: 0 0.15rem 0 rgba(0, 0, 0, 0.35); background: rgba(255, 255, 255, 0.18); border-radius: 50%; width: 4.2rem; height: 4.2rem; display: grid; place-items: center; }
+.lc.wild .mid { background: var(--bg); }
+.lc .corner { position: absolute; top: 0.3rem; left: 0.45rem; font-size: 1rem; }
+.lc.big { width: 7rem; height: 10.4rem; }
+.lc.big .mid { font-size: 3rem; width: 5rem; height: 5rem; }
+.lc:disabled { opacity: 1; cursor: default; }
+.lc.dim { opacity: 0.75; filter: saturate(0.7); }
+.lc.can { transform: translateY(-1rem); box-shadow: 0 0 0 0.3rem var(--sun), 0 0.5rem 0.8rem rgba(0, 0, 0, 0.5); }
+.hand { display: flex; justify-content: center; flex-wrap: nowrap; gap: 0.5rem; margin-top: 1.4rem; min-height: 10rem; padding-top: 1rem; max-width: 100%; }
+.hand.tight .lc + .lc { margin-left: -2.2rem; }
+.hand.tighter .lc + .lc { margin-left: -3.6rem; }
+.hidden-hand { color: var(--ink2); font-size: 1.3rem; align-self: center; }
+.colors { display: flex; gap: 1rem; }
+.colors button { width: 8rem; height: 4.4rem; border-radius: 1.2rem; font-family: Fredoka, sans-serif; font-size: 1.4rem; color: var(--bg); }
+.bsg-btn.quiet { background: var(--card2); color: var(--ink); }
+.call.on { background: var(--sun); color: var(--bg); }
