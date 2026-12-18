@@ -15,3 +15,6 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+      # Car screens: car/game.js is committed, so it must match car/src (npm run build:car).
+      - run: npm run typecheck:car
+      - run: npm run build:car && git diff --exit-code -- car/game.js
