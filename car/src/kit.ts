@@ -35,6 +35,8 @@ export interface Game<S> {
   render(s: S, me: number | null): void;
   /** A robot plays its whole turn (animating as it goes). Return when its turn is done. */
   bot(s: S, seat: number, level: Seat['level']): Promise<void>;
+  /** Nothing on screen is secret (everyone flips their own pile): no turn cover between kids. */
+  noCover?: boolean;
   /** Called once with the game's context, before anything is drawn. */
   ready?(ctx: Ctx<S>): void;
   /** Shown on the cover card for the next kid ("Ava drew a purple card."). */
@@ -73,7 +75,7 @@ export async function run<S>(game: Game<S>): Promise<Ctx<S>> {
             continue;
           }
           game.render(ctx.state, null);
-          await sdk().cover(t, game.coverNote?.(ctx.state, t));
+          if (!game.noCover) await sdk().cover(t, game.coverNote?.(ctx.state, t));
           game.render(ctx.state, t);
           return;
         }
