@@ -1,0 +1,11 @@
+{
+  "id": "last-card",
+  "name": "Last Card",
+  "blurb": "Match the colour or the number. Empty your hand first, and don't forget to call Last Card!",
+  "color": "#ff4d5e",
+  "icon": "icon.svg",
+  "minPlayers": 2,
+  "maxPlayers": 6,
+  "bots": true,
+  "minutes": 15
+}

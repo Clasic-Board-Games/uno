@@ -11,6 +11,7 @@ import { voice } from './voice.js';
 import { AvDock } from './av-dock.js';
 import { bridge } from './launcher-bridge.js';
 import { turnAlerts } from './launcher-turn.js';
+import { shade, tableTheme } from './cosmetics.js';
 
 let room: Room | null = null;
 let T: TableInfo | null = null;
@@ -168,6 +169,8 @@ let L: Layout | null = null;
 
 function render() {
   if (!T) return;
+  // The host's table theme from the launcher Locker: the cloth and the room around it.
+  tableTheme(T.seats.find(s => s.host && !s.bot)?.id, (t, felt) => `#plane .cloth { background: radial-gradient(ellipse at 50% 40%, ${shade(felt, 0.15)} 0%, ${felt} 60%, ${shade(felt, -0.35)} 100%); box-shadow: inset 0 0 0 6px ${t.rim}, inset 0 0 40px rgba(0,0,0,.55); } #tbl .felt { background: radial-gradient(ellipse at 50% 35%, ${shade(t.room, -0.2)} 0%, ${shade(t.room, -0.5)} 55%, ${shade(t.room, -0.75)} 100%); }`);
   $('#empty').hidden = true;
   $('#game').classList.remove('idle');
   renderWaiting();
@@ -402,7 +405,7 @@ function reportTable() {
   const t = T;
   if (!t || t.spectator || t.you === null) { bridge.setTable(null); return; }
   const people = t.seats.filter(s => !s.bot).length;
-  bridge.setTable({ id: t.roomId, name: t.settings.name, status: t.status === 'waiting' ? 'waiting' : 'playing', openSeats: Math.max(0, t.settings.players - people) });
+  bridge.setTable({ id: t.roomId, name: t.settings.name, status: t.status === 'waiting' ? 'waiting' : t.status === 'over' ? 'over' : 'playing', host: !!t.seats[t.you]?.host, openSeats: Math.max(0, t.settings.players - people) });
 }
 
 function renderWaiting() {
